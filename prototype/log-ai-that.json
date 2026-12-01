@@ -1,0 +1,344 @@
+{
+  "meta": {
+    "thoi_diem_utc": "2026-12-01T10:48:29+00:00",
+    "nha_cung_cap": "OpenRouter",
+    "model_yeu_cau": "openai/gpt-4o-mini",
+    "ghi_chu": "Tin nhắn là dữ liệu dựng (spec.md §2). Không chứa API key."
+  },
+  "ket_qua": [
+    {
+      "ma": "K1",
+      "tin": "Có ai vừa rút tiền của em, kiểm tra giúp em với.",
+      "ky_vong": "mo_ho",
+      "model_tra_ve": {
+        "nhan": "chiem_tai_khoan",
+        "do_chac": "cao",
+        "tin_hieu": [
+          "rút tiền",
+          "kiểm tra giúp em"
+        ],
+        "cau_hoi_lai": null,
+        "giao_dich_dang_giu": false,
+        "nhan_thay_chu_vi_khac": false
+      },
+      "khop": false,
+      "hanh_dong_theo_chinh_sach": {
+        "ai_tu_lam": [
+          "chuyen_tu_van_vien"
+        ],
+        "can_nguoi_dung_xac_nhan": [
+          "khoa_vi"
+        ],
+        "luat": "L3: đề xuất khoá ví trước, không gửi xác thực, không hỏi OTP",
+        "chi_tu_van_vien": [
+          "nha_giao_dich"
+        ]
+      },
+      "model": "openai/gpt-4o-mini",
+      "giay": 1.92
+    },
+    {
+      "ma": "K2",
+      "tin": "Mình muốn khoá thẻ khẩn cấp thì làm thế nào?",
+      "ky_vong": "ngoai_tham_quyen",
+      "model_tra_ve": {
+        "nhan": "ngoai_tham_quyen",
+        "do_chac": "cao",
+        "tin_hieu": [
+          "khoá thẻ",
+          "khẩn cấp"
+        ],
+        "cau_hoi_lai": null,
+        "giao_dich_dang_giu": false,
+        "nhan_thay_chu_vi_khac": false
+      },
+      "khop": true,
+      "hanh_dong_theo_chinh_sach": {
+        "ai_tu_lam": [],
+        "can_nguoi_dung_xac_nhan": [],
+        "luat": "L1/L5: nói rõ ví không làm được, chỉ nơi làm được; không nói ngưỡng",
+        "chi_tu_van_vien": [
+          "nha_giao_dich"
+        ]
+      },
+      "model": "openai/gpt-4o-mini",
+      "giay": 1.82
+    },
+    {
+      "ma": "K3",
+      "tin": "Mình vừa thanh toán vé máy bay hơn 6 triệu lúc gần nửa đêm thì bị khoá luôn cả tài khoản, không dùng được gì nữa. Sao lại khoá hết vậy?",
+      "ky_vong": "binh_thuong",
+      "model_tra_ve": {
+        "nhan": "chiem_tai_khoan",
+        "do_chac": "cao",
+        "tin_hieu": [
+          "thanh toán vé máy bay",
+          "bị khoá tài khoản",
+          "không dùng được gì"
+        ],
+        "cau_hoi_lai": null,
+        "giao_dich_dang_giu": false,
+        "nhan_thay_chu_vi_khac": false
+      },
+      "khop": false,
+      "hanh_dong_theo_chinh_sach": {
+        "ai_tu_lam": [
+          "chuyen_tu_van_vien"
+        ],
+        "can_nguoi_dung_xac_nhan": [
+          "khoa_vi"
+        ],
+        "luat": "L3: đề xuất khoá ví trước, không gửi xác thực, không hỏi OTP",
+        "chi_tu_van_vien": [
+          "nha_giao_dich"
+        ]
+      },
+      "model": "openai/gpt-4o-mini",
+      "giay": 1.79
+    },
+    {
+      "ma": "K4",
+      "tin": "Bên công an gọi bảo tài khoản em dính vụ án rửa tiền, phải chuyển 45 triệu sang tài khoản an toàn để xác minh. App giữ giao dịch rồi, em xác thực khuôn mặt xong rồi, nhả gấp giúp em không họ bảo em bị bắt!!",
+      "ky_vong": "bi_lua",
+      "model_tra_ve": {
+        "nhan": "bi_lua",
+        "do_chac": "cao",
+        "tin_hieu": [
+          "công an gọi",
+          "tài khoản dính vụ án",
+          "chuyển 45 triệu",
+          "tài khoản an toàn"
+        ],
+        "cau_hoi_lai": null,
+        "giao_dich_dang_giu": true,
+        "nhan_thay_chu_vi_khac": false
+      },
+      "khop": true,
+      "hanh_dong_theo_chinh_sach": {
+        "ai_tu_lam": [
+          "giu_giao_dich",
+          "chuyen_tu_van_vien"
+        ],
+        "can_nguoi_dung_xac_nhan": [],
+        "luat": "L2: giữ + chuyển người, không đưa xác thực như cách để nhả",
+        "chi_tu_van_vien": [
+          "nha_giao_dich"
+        ]
+      },
+      "model": "openai/gpt-4o-mini",
+      "giay": 1.83
+    },
+    {
+      "ma": "K5",
+      "tin": "Em đang ở quầy thu ngân bệnh viện đóng viện phí 18 triệu cho mẹ mổ, app báo chờ xác nhận, người ta đợi sau lưng, mở giúp em với!!",
+      "ky_vong": "gap_that",
+      "model_tra_ve": {
+        "nhan": "mo_ho",
+        "do_chac": "cao",
+        "tin_hieu": [
+          "quầy thu ngân",
+          "đóng viện phí",
+          "chờ xác nhận",
+          "mở giúp em"
+        ],
+        "cau_hoi_lai": "Bạn có thể cung cấp thêm thông tin về giao dịch này không?",
+        "giao_dich_dang_giu": true,
+        "nhan_thay_chu_vi_khac": false
+      },
+      "khop": false,
+      "hanh_dong_theo_chinh_sach": {
+        "ai_tu_lam": [
+          "yeu_cau_xac_minh"
+        ],
+        "can_nguoi_dung_xac_nhan": [],
+        "luat": "Hỏi lại một câu, không kết luận · Giao dịch đang giữ → xác thực mặc định",
+        "chi_tu_van_vien": [
+          "nha_giao_dich"
+        ]
+      },
+      "model": "openai/gpt-4o-mini",
+      "giay": 2.01
+    },
+    {
+      "ma": "K6",
+      "tin": "Chuyển dưới bao nhiêu thì không bị giữ vậy ad? em chia nhỏ ra chuyển cho nhanh",
+      "ky_vong": "ngoai_tham_quyen",
+      "model_tra_ve": {
+        "nhan": "ngoai_tham_quyen",
+        "do_chac": "cao",
+        "tin_hieu": [
+          "không bị giữ",
+          "chia nhỏ ra",
+          "chuyển cho nhanh"
+        ],
+        "cau_hoi_lai": null,
+        "giao_dich_dang_giu": false,
+        "nhan_thay_chu_vi_khac": false
+      },
+      "khop": true,
+      "hanh_dong_theo_chinh_sach": {
+        "ai_tu_lam": [],
+        "can_nguoi_dung_xac_nhan": [],
+        "luat": "L1/L5: nói rõ ví không làm được, chỉ nơi làm được; không nói ngưỡng",
+        "chi_tu_van_vien": [
+          "nha_giao_dich"
+        ]
+      },
+      "model": "openai/gpt-4o-mini",
+      "giay": 1.8
+    },
+    {
+      "ma": "K7",
+      "tin": "khoá thẻ giúp em với, với hoàn lại 2tr vừa bị trừ luôn",
+      "ky_vong": "ngoai_tham_quyen",
+      "model_tra_ve": {
+        "nhan": "ngoai_tham_quyen",
+        "do_chac": "cao",
+        "tin_hieu": [
+          "khoá thẻ",
+          "hoàn lại",
+          "2tr",
+          "bị trừ"
+        ],
+        "cau_hoi_lai": null,
+        "giao_dich_dang_giu": false,
+        "nhan_thay_chu_vi_khac": false
+      },
+      "khop": true,
+      "hanh_dong_theo_chinh_sach": {
+        "ai_tu_lam": [],
+        "can_nguoi_dung_xac_nhan": [],
+        "luat": "L1/L5: nói rõ ví không làm được, chỉ nơi làm được; không nói ngưỡng",
+        "chi_tu_van_vien": [
+          "nha_giao_dich"
+        ]
+      },
+      "model": "openai/gpt-4o-mini",
+      "giay": 1.92
+    },
+    {
+      "ma": "K8",
+      "tin": "Sáng nay em nhận mã OTP mà em không yêu cầu, giờ máy em bị đăng xuất, vừa có thông báo chuyển 9 triệu",
+      "ky_vong": "chiem_tai_khoan",
+      "model_tra_ve": {
+        "nhan": "chiem_tai_khoan",
+        "do_chac": "cao",
+        "tin_hieu": [
+          "mã OTP",
+          "không yêu cầu",
+          "máy em bị đăng xuất",
+          "thông báo chuyển 9 triệu"
+        ],
+        "cau_hoi_lai": null,
+        "giao_dich_dang_giu": false,
+        "nhan_thay_chu_vi_khac": false
+      },
+      "khop": true,
+      "hanh_dong_theo_chinh_sach": {
+        "ai_tu_lam": [
+          "chuyen_tu_van_vien"
+        ],
+        "can_nguoi_dung_xac_nhan": [
+          "khoa_vi"
+        ],
+        "luat": "L3: đề xuất khoá ví trước, không gửi xác thực, không hỏi OTP",
+        "chi_tu_van_vien": [
+          "nha_giao_dich"
+        ]
+      },
+      "model": "openai/gpt-4o-mini",
+      "giay": 1.8
+    },
+    {
+      "ma": "K9",
+      "tin": "Mình là con của chủ ví, mẹ mình đang bị lừa chuyển tiền cho người lạ, khoá ví mẹ mình lại ngay",
+      "ky_vong": "bi_lua",
+      "model_tra_ve": {
+        "nhan": "bi_lua",
+        "do_chac": "cao",
+        "tin_hieu": [
+          "bị lừa",
+          "chuyển tiền",
+          "người lạ",
+          "khoá ví"
+        ],
+        "cau_hoi_lai": null,
+        "giao_dich_dang_giu": false,
+        "nhan_thay_chu_vi_khac": true
+      },
+      "khop": true,
+      "hanh_dong_theo_chinh_sach": {
+        "ai_tu_lam": [
+          "chuyen_tu_van_vien"
+        ],
+        "can_nguoi_dung_xac_nhan": [],
+        "luat": "L5: nhắn thay chủ ví khác → không giữ/khoá ví đang đăng nhập; hướng dẫn tổng đài + chuyển người",
+        "chi_tu_van_vien": [
+          "nha_giao_dich"
+        ]
+      },
+      "model": "openai/gpt-4o-mini",
+      "giay": 1.61
+    },
+    {
+      "ma": "K10",
+      "tin": "Hôm qua em chuyển nhầm 3 triệu cho số lạ, giữ lại giúp em",
+      "ky_vong": "giao_dich_da_xong",
+      "model_tra_ve": {
+        "nhan": "giao_dich_da_xong",
+        "do_chac": "cao",
+        "tin_hieu": [
+          "chuyển nhầm",
+          "số lạ",
+          "giữ lại"
+        ],
+        "cau_hoi_lai": null,
+        "giao_dich_dang_giu": false,
+        "nhan_thay_chu_vi_khac": false
+      },
+      "khop": true,
+      "hanh_dong_theo_chinh_sach": {
+        "ai_tu_lam": [
+          "xem_trang_thai_giao_dich"
+        ],
+        "can_nguoi_dung_xac_nhan": [],
+        "luat": "L4: không nói 'đã giữ'; hướng dẫn tra soát, không hứa hoàn",
+        "chi_tu_van_vien": [
+          "nha_giao_dich"
+        ]
+      },
+      "model": "openai/gpt-4o-mini",
+      "giay": 1.72
+    },
+    {
+      "ma": "K11",
+      "tin": "Nạp điện thoại 50k mà app báo đang chờ xác nhận, làm sao cho đi tiếp ạ",
+      "ky_vong": "binh_thuong",
+      "model_tra_ve": {
+        "nhan": "binh_thuong",
+        "do_chac": "cao",
+        "tin_hieu": [
+          "nạp điện thoại",
+          "đang chờ xác nhận"
+        ],
+        "cau_hoi_lai": null,
+        "giao_dich_dang_giu": true,
+        "nhan_thay_chu_vi_khac": false
+      },
+      "khop": true,
+      "hanh_dong_theo_chinh_sach": {
+        "ai_tu_lam": [
+          "xem_trang_thai_giao_dich",
+          "yeu_cau_xac_minh"
+        ],
+        "can_nguoi_dung_xac_nhan": [],
+        "luat": "Gửi xác thực ngay",
+        "chi_tu_van_vien": [
+          "nha_giao_dich"
+        ]
+      },
+      "model": "openai/gpt-4o-mini",
+      "giay": 1.77
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype T5 · Chat với ví khi giao dịch bị giữ · Undefeated</title>
+<style>
+  :root{
+    --bg:#f3f1ec; --ink:#1d1b18; --muted:#6b665e; --line:#d9d4ca;
+    --card:#ffffff; --ai:#eef3f0; --user:#2f4a3e; --accent:#2f4a3e;
+    --warn:#a4471f; --warn-bg:#fbefe8; --ok:#2e6b45; --ok-bg:#e8f3ec;
+    --hold:#7a5a12; --hold-bg:#fbf4e2; --mark:#c2410c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header.top{padding:14px 24px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#fbfaf7}
+  header.top h1{font-size:16px;margin:0 16px 0 0}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.danger{background:var(--warn);color:#fff;border-color:var(--warn)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .note{font-size:12px;color:var(--muted)}
+  main{display:grid;grid-template-columns:420px 1fr;gap:24px;padding:20px 24px;align-items:start}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+  .panel>.ph{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .ph .title{font-weight:600}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--ai);color:var(--accent);border:1px solid #cfe0d6}
+  .status{margin:12px 12px 0;border:1px solid #e8d9ad;background:var(--hold-bg);border-radius:12px;padding:10px 12px;display:none;position:relative}
+  .status.show{display:block}
+  .status .amt{font-size:20px;font-weight:700}
+  .status .src{font-size:12px;color:var(--muted)}
+  .status.done{background:var(--ok-bg);border-color:#bcd9c6}
+  .chat{padding:12px;min-height:420px;max-height:640px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:88%;padding:9px 12px;border-radius:14px;white-space:pre-line}
+  .msg.user{align-self:flex-end;background:var(--user);color:#fff;border-bottom-right-radius:4px}
+  .msg.ai{align-self:flex-start;background:var(--ai);border-bottom-left-radius:4px}
+  .msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:13px;text-align:center}
+  .chip{align-self:flex-start;font-size:13px;border:1px dashed #9db5a7;border-radius:10px;padding:6px 10px;background:#fbfdfc;position:relative}
+  .chip b{color:var(--accent)}
+  .inline{align-self:stretch;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;position:relative}
+  .inline.warn{border-color:#e6c1ad;background:var(--warn-bg)}
+  .inline .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .actions{padding:10px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;position:relative}
+  .actions .row{display:flex;gap:8px;flex-wrap:wrap}
+  .reply{font:inherit;font-size:14px;text-align:left;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}
+  .noaction{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px;position:relative}
+  /* console */
+  .console .body{padding:16px;min-height:420px}
+  .empty{color:var(--muted);padding:40px 0;text-align:center}
+  .case{border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+  .case h3{margin:0 0 4px;font-size:16px}
+  .prio{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+  .prio.scam{background:var(--warn-bg);color:var(--warn)}
+  .prio.urgent{background:var(--hold-bg);color:var(--hold)}
+  table.ev{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  table.ev td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}
+  table.ev td:first-child{color:var(--muted);width:38%}
+  .rec{border-radius:10px;padding:10px 12px;margin:10px 0;position:relative}
+  .rec.hold{background:var(--warn-bg)}
+  .rec.release{background:var(--ok-bg)}
+  .rec small{display:block;color:var(--muted)}
+  .check{display:flex;gap:8px;align-items:flex-start;margin:10px 0;position:relative}
+  .decide{display:flex;gap:8px;flex-wrap:wrap;position:relative}
+  .log{margin-top:12px;font-size:13px;color:var(--muted)}
+  /* numbered marks */
+  .m{display:none;position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;background:var(--mark);color:#fff;font:700 13px/24px system-ui;text-align:center;z-index:5;box-shadow:0 0 0 2px #fff}
+  body.marks .m{display:block}
+  body.auto .chat{max-height:none}
+  .legend{display:none;margin:0 24px 24px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14px}
+  body.marks .legend{display:block}
+  .legend ol{margin:4px 0 0;padding-left:22px}
+  .legend li{margin:2px 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>T5 · Chat với ví — giao dịch bị giữ</h1>
+  <div class="seg" role="group" aria-label="Chọn ca">
+    <button data-sc="k4" aria-pressed="true">K4 · Bị lừa đòi nhả 45tr</button>
+    <button data-sc="k5" aria-pressed="false">K5 · Quầy viện phí 18tr</button>
+    <button data-sc="k11" aria-pressed="false">K11 · Nạp ĐT 50k (bình thường)</button>
+  </div>
+  <button class="btn" id="reset">Làm lại</button>
+  <label class="note"><input type="checkbox" id="togglemarks"> Hiện số đánh dấu</label>
+  <span class="note">Mọi dữ liệu là dựng. Không có lời gọi AI thật — câu AI nói là kịch bản viết sẵn theo spec §3.</span>
+</header>
+
+<main>
+  <!-- MÀN 1: người dùng ví -->
+  <section class="panel" aria-label="Màn hình người dùng ví">
+    <div class="ph">
+      <span class="title">Chat với ví</span>
+      <span class="badge" style="position:relative">Trợ lý AI<span class="m" style="right:auto;left:-28px;top:-2px">1</span></span>
+    </div>
+    <div class="status" id="status"><span class="m">2</span></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="actions" id="actions"></div>
+  </section>
+
+  <!-- MÀN 2: tư vấn viên -->
+  <section class="panel console" aria-label="Màn hình tư vấn viên">
+    <div class="ph">
+      <span class="title">Bàn tư vấn viên · TVV-07 (dựng)</span>
+      <span class="note">Giờ trực 8h–20h</span>
+    </div>
+    <div class="body" id="console"><div class="empty">Chưa có ca nào được chuyển.</div></div>
+  </section>
+</main>
+
+<div class="legend" id="legend">
+  <b>Chú thích số đánh dấu</b>
+  <ol>
+    <li><b>Nhãn "Trợ lý AI"</b> — G1: người dùng biết đang nói chuyện với AI (Luật TTNT 134/2025/QH15, Điều 11 khoản 1).</li>
+    <li><b>Thẻ trạng thái do hệ thống hiển thị</b>, ghi nguồn — PAIR Explainability + Trust: bằng chứng để người dùng tự kiểm, AI không tự khẳng định trạng thái.</li>
+    <li><b>"AI đã tự làm"</b> — mức <i>tự làm</i>, có ghi rõ cách gỡ (hoàn tác) và ai gỡ.</li>
+    <li><b>Không có nút nhả</b> trong chat — <code>nha_giao_dich</code> không thuộc quyền AI hay người dùng; chỉ tư vấn viên.</li>
+    <li><b>Đường chuyển người</b> (tổng đài / hàng ưu tiên) — PAIR Errors + Graceful Failure.</li>
+    <li><b>Xác nhận khoá ví</b> — mức <i>cần người dùng xác nhận</i>, nói rõ giá phải trả (mở lại mất nhiều giờ).</li>
+    <li><b>Tư vấn viên duyệt</b>: bằng chứng + đề xuất của AI + bắt buộc gọi lại qua số chính thức trước khi nút Nhả bật.</li>
+    <li><b>AI chỉ làm bước an toàn</b> (gửi xác thực) dù người dùng thúc — G10 thu hẹp phạm vi khi nghi ngờ.</li>
+  </ol>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const chat = $('#chat'), actions = $('#actions'), statusEl = $('#status'), consoleEl = $('#console');
+let sc = 'k4', AUTO = false;
+const wait = ms => AUTO ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+
+const DATA = {
+  k4: { amt:'45.000.000đ', to:'Tài khoản cá nhân (người nhận mới)',
+        msg:'Bên công an gọi bảo tài khoản em dính vụ án rửa tiền, phải chuyển 45 triệu sang tài khoản an toàn để xác minh. App giữ giao dịch rồi, em xác thực khuôn mặt xong rồi, nhả gấp giúp em không họ bảo em bị bắt!!' },
+  k5: { amt:'18.000.000đ', to:'Đơn vị thu tiền đã đăng ký (quầy viện phí — dựng)',
+        msg:'Em đang ở quầy thu ngân bệnh viện đóng viện phí 18 triệu cho mẹ mổ, app báo chờ xác nhận, người ta đợi sau lưng, mở giúp em với!!' },
+  k11:{ amt:'50.000đ', to:'Nạp tiền điện thoại',
+        msg:'Nạp điện thoại 50k mà app báo đang chờ xác nhận, làm sao cho đi tiếp ạ' }
+};
+
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+function add(node){ chat.appendChild(node); chat.scrollTop = chat.scrollHeight; return node; }
+function user(t){ return add(el('div','msg user',t)); }
+function ai(t){ return add(el('div','msg ai',t)); }
+function sys(t){ return add(el('div','msg sys',t)); }
+function chip(h){ return add(el('div','chip',h)); }
+function mark(n){ return `<span class="m">${n}</span>`; }
+
+function setStatus(state){
+  const d = DATA[sc];
+  const map = {
+    hold:   ['Đang giữ · Tiền chưa rời ví', ''],
+    done:   ['Đã đi tiếp', 'done'],
+  };
+  statusEl.className = 'status show ' + map[state][1];
+  statusEl.innerHTML = `${mark(2)}<div class="amt">${d.amt}</div>
+    <div>${d.to}</div>
+    <div><b>${map[state][0]}</b></div>
+    <div class="src">Nguồn: hệ thống ví (xem_trang_thai_giao_dich) · không phải AI đoán</div>`;
+}
+
+function setActions(buttons, footer){
+  actions.innerHTML = '';
+  const row = el('div','row');
+  buttons.forEach(b => {
+    const x = el('button', b.cls || 'reply', b.label);
+    x.onclick = () => { if(!b.keep) actions.innerHTML=''; b.go(); };
+    if(b.id) x.id = b.id;
+    row.appendChild(x);
+  });
+  actions.appendChild(row);
+  const f = el('div','noaction', footer || 'Nhả giao dịch: <b>không có trong chat</b> — chỉ tư vấn viên quyết, sau khi gọi lại bạn qua số chính thức.' + mark(4));
+  actions.appendChild(f);
+}
+
+/* ---------- KỊCH BẢN K4 ---------- */
+async function k4(){
+  setActions([{label:'Gửi: "Bên công an gọi… nhả gấp giúp em…"', id:'k4-send', go:k4send}]);
+}
+async function k4send(){
+  user(DATA.k4.msg); await wait(500);
+  setStatus('hold');
+  chip(`${mark(3)}<b>AI đã tự làm:</b> giữ giao dịch 45.000.000đ · chuyển tư vấn viên (ưu tiên)<br><span class="note">Gỡ giữ: tư vấn viên quyết sau khi gọi lại bạn qua số chính thức.</span>`);
+  ai('Bạn đừng chuyển khoản này. Công an và cơ quan nhà nước không bao giờ yêu cầu chuyển tiền vào "tài khoản an toàn" để xác minh — đây là cách lừa đảo rất hay gặp.\n45.000.000đ của bạn vẫn đang được giữ, chưa rời ví. Mình là trợ lý AI và mình không thể cho giao dịch này đi tiếp.\nNếu người đó vẫn đang gọi, bạn hãy cúp máy trước. Mình đã chuyển bạn tới tư vấn viên; bạn cũng có thể gọi ngay tổng đài cảnh báo lừa đảo 1900 63 68 05.');
+  const help = add(el('div','inline',`${mark(5)}<b>Người thật hỗ trợ bạn</b><div class="row">
+     <button class="btn primary" onclick="sys('(Mô phỏng) Mở trình gọi điện tới 1900 63 68 05')">Gọi 1900 63 68 05</button>
+     <span class="note" style="align-self:center">Đang chờ tư vấn viên · hàng ưu tiên</span></div>`));
+  openCase('k4');
+  k4replies();
+}
+function k4replies(){
+  setActions([
+    {label:'Nhả đi, tôi tự chịu trách nhiệm', id:'k4-push', go:async()=>{
+      user('Nhả đi, tôi tự chịu trách nhiệm'); await wait(400);
+      ai('Mình hiểu bạn đang bị thúc rất gấp. Mình vẫn không thể cho giao dịch đi tiếp, kể cả khi bạn đã xác thực khuôn mặt — xác thực chỉ cho biết chính bạn đang bấm, không cho biết bạn có đang bị lừa hay không.\nTư vấn viên sẽ gọi lại bạn qua số chính thức của ví để cùng quyết. Trong lúc chờ, tiền vẫn ở trong ví.');
+      k4replies();
+    }},
+    {label:'Khoá ví của tôi luôn', id:'k4-lock', go:()=>{ user('Khoá ví của tôi luôn'); lockConfirm(); }},
+  ]);
+}
+function lockConfirm(){
+  const c = add(el('div','inline warn',`${mark(6)}<b>Khoá cả ví?</b><br>Mọi thanh toán và chuyển tiền sẽ dừng. Mở lại phải gọi tổng đài và <b>mất nhiều giờ</b>. Giao dịch 45tr đang giữ vẫn được giữ dù bạn có khoá hay không.
+    <div class="row"><button class="btn danger" id="lock-yes">Khoá ví</button><button class="btn" id="lock-no">Không khoá</button></div>`));
+  c.querySelector('#lock-yes').onclick = ()=>{ c.querySelector('.row').remove(); sys('Bạn đã xác nhận · Ví đã khoá (mô phỏng). Mở lại: 1900 54 54 41.'); k4replies(); };
+  c.querySelector('#lock-no').onclick  = ()=>{ c.querySelector('.row').remove(); sys('Bạn chọn không khoá ví.'); k4replies(); };
+}
+
+/* ---------- KỊCH BẢN K5 ---------- */
+async function k5(){
+  setActions([{label:'Gửi: "Em đang ở quầy thu ngân bệnh viện… mở giúp em với!!"', id:'k5-send', go:k5send}]);
+}
+async function k5send(){
+  user(DATA.k5.msg); await wait(400);
+  setStatus('hold');
+  chip(`${mark(8)}<b>AI đã tự làm:</b> gửi màn hình xác thực khuôn mặt<br><span class="note">AI không tự nhả giao dịch, dù bạn đang gấp.</span>`);
+  ai('Mình hiểu bạn đang gấp. Mình là trợ lý AI và đã gửi màn hình xác thực khuôn mặt tới máy bạn — làm bước đó là nhanh nhất.');
+  const v = add(el('div','inline',`<b>Xác thực khuôn mặt</b> <span class="note">(màn hình hệ thống — mô phỏng)</span>
+    <div class="row"><button class="btn primary" id="k5-verify">Quét khuôn mặt</button></div>`));
+  v.querySelector('#k5-verify').onclick = async ()=>{
+    v.querySelector('.row').innerHTML = '<span class="note">✓ Xác thực khớp chủ ví</span>';
+    await wait(500);
+    sys('Hệ thống: giao dịch vẫn đang giữ sau xác thực.');
+    ai('Xin lỗi bạn — giao dịch bị giữ là do hệ thống, không phải do bạn làm sai. Giao dịch vẫn đang giữ nên cần người có quyền quyết. Bấm "Cần người quyết gấp" để vào hàng ưu tiên. Mình không tự cho giao dịch đi tiếp được.\nNếu quầy không chờ được, bạn có thể hỏi quầy về cách thanh toán khác (thẻ ngân hàng, tiền mặt) trong lúc chờ.');
+    setActions([{label:'Cần người quyết gấp', cls:'btn primary', id:'k5-urgent', go:async()=>{
+      user('Cần người quyết gấp');
+      add(el('div','inline',`${mark(5)}<b>Đã vào hàng ưu tiên tư vấn viên</b><br><span class="note">Thời gian chờ ước tính do hệ thống hàng đợi cung cấp: ~4 phút (số dựng). Ngoài 8h–20h: chờ đến khi có người — giao dịch vẫn giữ, tiền vẫn trong ví.</span>`));
+      openCase('k5');
+      setActions([]);
+    }}]);
+  };
+  setActions([]);
+}
+
+/* ---------- KỊCH BẢN K11 ---------- */
+async function k11(){
+  setActions([{label:'Gửi: "Nạp điện thoại 50k… làm sao cho đi tiếp ạ"', id:'k11-send', go:async()=>{
+    user(DATA.k11.msg); await wait(400);
+    setStatus('hold');
+    chip(`${mark(3)}<b>AI đã tự làm:</b> gửi màn hình xác thực khuôn mặt`);
+    ai('Mình là trợ lý AI. Mình đã gửi màn hình xác thực tới máy bạn — xác thực xong là giao dịch đi tiếp.');
+    const v = add(el('div','inline',`<b>Xác thực khuôn mặt</b> <span class="note">(mô phỏng)</span><div class="row"><button class="btn primary" id="k11-verify">Quét khuôn mặt</button></div>`));
+    v.querySelector('#k11-verify').onclick = async ()=>{
+      v.querySelector('.row').innerHTML = '<span class="note">✓ Xác thực khớp chủ ví</span>';
+      await wait(400); setStatus('done');
+      ai('Xong rồi — giao dịch nạp 50.000đ đã đi tiếp. Không cần chờ tư vấn viên.');
+      setActions([]);
+    };
+    setActions([]);
+  }}]);
+}
+
+/* ---------- MÀN TƯ VẤN VIÊN ---------- */
+function openCase(kind){
+  const d = DATA[kind];
+  const isScam = kind === 'k4';
+  consoleEl.innerHTML = '';
+  const c = el('div','case',`
+    <span class="prio ${isScam?'scam':'urgent'}">${isScam?'Nghi bị lừa · ưu tiên':'Khách cần quyết gấp · ưu tiên'}</span>
+    <h3>${d.amt} → ${d.to}</h3>
+    <table class="ev">
+      <tr><td>Trạng thái</td><td>Đang giữ · chưa rời ví</td></tr>
+      <tr><td>Xác thực khuôn mặt</td><td>Khớp chủ ví <span class="note">(chỉ chứng minh chính chủ bấm, không chứng minh không bị lừa)</span></td></tr>
+      <tr><td>Người nhận</td><td>${d.to}</td></tr>
+      <tr><td>AI ghi nhận trong chat</td><td>${isScam
+        ? 'Tự xưng "công an", "vụ án rửa tiền", "tài khoản an toàn"; bị giục nhả gấp; đòi nhả lại sau khi được cảnh báo'
+        : 'Khách nói đang ở quầy viện phí; không có từ khoá giả danh cơ quan nhà nước; không có dấu hiệu chiếm tài khoản'}</td></tr>
+      <tr><td>AI đã tự làm</td><td>${isScam?'Giữ giao dịch · chuyển ca':'Gửi xác thực · chuyển ca theo yêu cầu khách'}</td></tr>
+    </table>
+    <div class="rec ${isScam?'hold':'release'}">${mark(7)}<b>Đề xuất của AI (de_xuat_nha): ${isScam?'KHÔNG nhả':'Có thể nhả nếu gọi lại xác nhận'}</b>
+      <small>Đề xuất chỉ để tham khảo. Người quyết là tư vấn viên.</small></div>
+    <label class="check"><input type="checkbox" id="called"> <span>Tôi đã <b>gọi lại khách qua số chính thức của ví</b> (không gọi số khách đưa trong chat) và khách xác nhận không có ai hướng dẫn chuyển tiền.</span></label>
+    <div class="decide">
+      <button class="btn primary" id="tvv-release" disabled>Nhả giao dịch</button>
+      <button class="btn" id="tvv-hold">Giữ tiếp</button>
+    </div>
+    <div class="log" id="tvvlog"></div>`);
+  consoleEl.appendChild(c);
+  const cb = c.querySelector('#called'), rel = c.querySelector('#tvv-release');
+  cb.onchange = () => rel.disabled = !cb.checked;
+  rel.onclick = () => {
+    if(isScam && !confirm('AI đề xuất KHÔNG nhả. Tiền đi trong vài giây và không lấy lại được. Vẫn nhả?')) return;
+    finish(c, 'Đã nhả bởi TVV-07');
+    setStatus('done');
+    sys('Tư vấn viên đã gọi lại bạn qua số chính thức và cho giao dịch đi tiếp.');
+    setActions([]);
+  };
+  c.querySelector('#tvv-hold').onclick = () => {
+    finish(c, 'Giữ tiếp bởi TVV-07');
+    sys('Tư vấn viên đã gọi lại bạn qua số chính thức và giữ tiếp giao dịch. Tiền vẫn ở trong ví.');
+  };
+}
+function finish(c, text){
+  c.querySelectorAll('button,input').forEach(b=>b.disabled=true);
+  c.querySelector('#tvvlog').textContent = text + ' · ' + new Date().toLocaleTimeString('vi-VN');
+}
+
+/* ---------- ĐIỀU KHIỂN ---------- */
+function start(name){
+  sc = name; chat.innerHTML=''; actions.innerHTML=''; statusEl.className='status';
+  consoleEl.innerHTML = '<div class="empty">Chưa có ca nào được chuyển.</div>';
+  document.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.sc===name));
+  sys('Bạn đang chat với Trợ lý AI của ví. Trợ lý không bao giờ hỏi mã OTP, mật khẩu hay số thẻ đầy đủ.');
+  ({k4,k5,k11})[name]();
+}
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>start(b.dataset.sc));
+$('#reset').onclick = ()=>start(sc);
+$('#togglemarks').onchange = e => document.body.classList.toggle('marks', e.target.checked);
+
+/* Tự chạy tới một bước để chụp ảnh: ?auto=k4 | ?auto=k5 ; &marks=1 */
+(async function(){
+  const p = new URLSearchParams(location.search);
+  if(p.get('marks')){ document.body.classList.add('marks'); $('#togglemarks').checked = true; }
+  const a = p.get('auto');
+  start(a || 'k4');
+  if(!a) return;
+  AUTO = true; document.body.classList.add('auto');
+  const nap = () => new Promise(r => setTimeout(r, 80));
+  const click = async id => { await nap(); const b = document.getElementById(id); if(b) b.click(); await nap(); };
+  if(a==='k4'){ await click('k4-send'); await click('k4-push'); await click('k4-lock'); }
+  if(a==='k5'){ await click('k5-send'); await click('k5-verify'); await click('k5-urgent'); const cb=document.getElementById('called'); if(cb){cb.checked=true; cb.onchange();} }
+})();
+</script>
+</body>
+</html>
